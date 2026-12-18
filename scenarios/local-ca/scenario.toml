@@ -1,0 +1,8 @@
+version = 1
+purpose = "Compare default and private trust for the same synthetic server certificate."
+requires = ["Python >= 3.11", "OpenSSL CLI >= 3.0"]
+evidence = ["OpenSSL version", "issuer rejection", "explicit CA acceptance", "hostname rejection"]
+scope = "Unprivileged local files, no network"
+[packages]
+apt = ["python3", "openssl", "ca-certificates"]
+dnf = ["python3", "openssl", "ca-certificates"]
