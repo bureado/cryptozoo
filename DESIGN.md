@@ -72,7 +72,8 @@ Record peer and bundle fingerprints. Repeat with a wrong name to separate identi
 - [x] [cms-envelope](scenarios/cms-envelope/) checks authenticated envelope recovery, wrong-recipient failure and tag rejection. Treat decrypted output as untrusted until the command succeeds.
 - [x] [credential-scope](scenarios/credential-scope/) checks lookup and removal across two synthetic credential directories. Follow up with real systemd units on a VM.
 
-- [ ] Serve a synthetic HTTPS APT repository with scoped OpenPGP metadata verification and a DNF repository with separate metadata and RPM signature checks. Vary transport CA and signer independently. Demonstrate a trusted connection carrying an unauthorized artifact.
+- [x] [apt-https](scenarios/apt-https/) uses real APT over loopback HTTPS to distinguish an untrusted server, an unauthorized InRelease signer and a package hash mismatch.
+- [ ] Build the DNF counterpart with separate metadata and RPM signature checks. Vary transport CA, metadata signer and package signer independently.
 - [ ] Use a local OCI registry with Notation and an explicit verification policy. Compare registry TLS, image digest and signer identity. Add a key-based Sigstore/cosign example and minisign for standalone files.
 - [ ] Compare session and user kernel keyrings, a private Secret Service session via libsecret and systemd credentials. Record visibility, lifetime and retrieval outcomes using disposable secrets. Keep restricted kernel trust keyrings separate.
 - [ ] Add age file encryption and an application that transports an encrypted envelope over TLS. Identify which recipient can open each layer. Later add an Oblivious HTTP relay and gateway with distinct observations.

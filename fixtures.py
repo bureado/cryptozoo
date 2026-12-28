@@ -19,7 +19,7 @@ def openssl(*args, error=None):
     return output
 
 
-def issue_chain():
+def issue_chain(host="zoo.test"):
     os.umask(0o077)
     print(openssl("version"))
     key = ["-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-noenc"]
@@ -27,11 +27,11 @@ def issue_chain():
             "-addext", "basicConstraints=critical,CA:TRUE",
             "-addext", "keyUsage=critical,keyCertSign,cRLSign",
             "-keyout", "ca.key", "-out", "ca.pem")
-    openssl("req", "-new", *key, "-subj", "/CN=zoo.test",
+    openssl("req", "-new", *key, "-subj", f"/CN={host}",
             "-keyout", "server.key", "-out", "server.csr")
     Path("extensions").write_text(
         "basicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\n"
-        "subjectAltName=DNS:zoo.test\n", encoding="ascii")
+        f"subjectAltName=DNS:{host}\n", encoding="ascii")
     openssl("x509", "-req", "-in", "server.csr", "-CA", "ca.pem",
             "-CAkey", "ca.key", "-days", "1", "-extfile", "extensions",
             "-out", "server.pem")

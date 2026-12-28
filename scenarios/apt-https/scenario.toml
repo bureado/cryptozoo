@@ -1,0 +1,7 @@
+version = 1
+purpose = "Separate HTTPS trust, APT Signed-By policy and package hash verification."
+requires = ["Python >= 3.11", "OpenSSL 3.x", "APT with HTTPS and apt-ftparchive", "dpkg-deb", "GnuPG", "IPv4 loopback"]
+evidence = ["TLS rejection before HTTP", "InRelease signer rejection", "verified package download", "package hash mismatch"]
+scope = "Unprivileged loopback mirror, isolated APT state, no package installation"
+[packages]
+apt = ["python3", "openssl", "apt", "apt-utils", "dpkg", "gnupg"]

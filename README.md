@@ -66,6 +66,19 @@ Run each offline experiment independently. Use `python3 zoo.py show NAME` for pa
 
 GnuPG needs a local agent socket. The runner uses a temporary GnuPG home and stops its agent on exit. The signature experiment invokes gpgv directly and does not run a package manager. The CMS experiment uses explicit recipient certificates and does not authenticate a sender. The credential experiment models lookup with `CREDENTIALS_DIRECTORY` under one user. It tests neither service isolation nor encryption at rest.
 
+## Signed APT repository over HTTPS
+
+Run `python3 zoo.py run apt-https` as an ordinary user on an APT host. See the [package prerequisites](scenarios/apt-https/scenario.toml). This builds a real flat repository on IPv4 loopback with one empty .deb, a Packages index and a clear-signed InRelease. No upstream mirror, external network or package installation is needed.
+
+| Change | Expected APT evidence |
+| --- | --- |
+| Leave the server CA unknown | TLS verification fails before any HTTP request |
+| Trust the CA but sign with the vendor key | HTTP 200 for InRelease, then Signed-By rejects the signer |
+| Sign the same metadata with the archive key | APT verifies the index and downloads the exact package |
+| Change one package byte without updating the index | A second download fails with a hash mismatch |
+
+Each update uses a fresh source list, state, cache and configuration. The last download deliberately reuses the authenticated index. Only public repository files are served. The temporary CA and signing keys stay outside the document root. The runner removes the workspace on exit.
+
 ## Status
 
-Six scenarios have passed local checks, including the optional Fedora HTTPS client. The Debian baseline Dockerfile remains untested. Package installation drivers, additional TLS backends, boot and kernel probes, and VM deployment are planned.
+Seven scenarios have passed local checks, including the optional Fedora HTTPS client. The Debian baseline Dockerfile remains untested. Package installation drivers, additional TLS backends, boot and kernel probes, and VM deployment are planned.
