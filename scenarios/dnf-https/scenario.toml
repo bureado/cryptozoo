@@ -1,0 +1,7 @@
+version = 1
+purpose = "Separate DNF HTTPS trust, repomd.xml signatures and RPM signatures."
+requires = ["Fedora with DNF5", "Python >= 3.11", "GnuPG and OpenSSL", "rpmbuild, rpmsign and createrepo_c", "IPv4 loopback"]
+evidence = ["TLS rejection", "repomd.xml signature rejection", "RPM signature rejection", "successful test transaction"]
+scope = "Run as root in a disposable container with networking disabled. Temporary install roots, no package installation."
+[packages]
+dnf = ["python3", "openssl", "gnupg2", "rpm-build", "rpm-sign", "createrepo_c", "dnf5"]

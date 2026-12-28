@@ -79,6 +79,28 @@ Run `python3 zoo.py run apt-https` as an ordinary user on an APT host. See the [
 
 Each update uses a fresh source list, state, cache and configuration. The last download deliberately reuses the authenticated index. Only public repository files are served. The temporary CA and signing keys stay outside the document root. The runner removes the workspace on exit.
 
+## Signed DNF repository over HTTPS
+
+Build the [Fedora image](scenarios/dnf-https/Dockerfile) from the repository root. The build downloads tools. The experiment runs offline, using only the container's loopback interface.
+
+```sh
+docker build -t cryptozoo-dnf -f scenarios/dnf-https/Dockerfile .
+docker run --rm --network none cryptozoo-dnf
+```
+
+The image runs `python3 zoo.py run dnf-https` as container root. DNF5 uses a fresh install root per trial and `tsflags=test` to import keys and check the transaction without installing the payload. Only the archive key is offered to DNF. Both `repo_gpgcheck` and `gpgcheck` are enabled.
+
+| Trial | Expected evidence |
+| --- | --- |
+| Unknown CA | TLS fails before any HTTP request |
+| Vendor signs repomd.xml | DNF fetches the detached signature and rejects it before downloading the RPM |
+| Archive signs metadata covering a vendor-signed RPM | DNF fetches the RPM and rejects its signing key |
+| Archive signs both | The test transaction succeeds |
+
+The third trial indexes the vendor-signed RPM **after signing it**, so the authenticated checksum matches. This isolates RPM signer policy from download integrity. The mirror serves only RPMs and repository metadata. The client receives its CA and public signing key separately.
+
+Tested with Fedora 45, DNF5 5.4.10 and RPM 6.1. The image tracks Fedora latest and the checks inspect English diagnostics, which may change across versions.
+
 ## Status
 
-Seven scenarios have passed local checks, including the optional Fedora HTTPS client. The Debian baseline Dockerfile remains untested. Package installation drivers, additional TLS backends, boot and kernel probes, and VM deployment are planned.
+Eight scenarios have passed local checks, including the optional Fedora HTTPS client. The Debian baseline Dockerfile remains untested. Package installation drivers, additional TLS backends, boot and kernel probes, and VM deployment are planned.

@@ -1,11 +1,8 @@
 """Exercise real APT clients against a disposable flat repository."""
-from functools import partial
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+from mirror import serve
 import os
 from pathlib import Path
-import ssl
 import subprocess
-import threading
 
 from fixtures import issue_chain
 
@@ -35,18 +32,6 @@ def build():
         run(*gpg, "--quick-generate-key", uid, "ed25519", "sign", "1d")
         run(*gpg, "--output", name + ".gpg", "--export", uid)
         run(*gpg, "--local-user", uid, "--output", name + ".signed", "--clearsign", "Release")
-
-
-class Mirror(HTTPServer):
-    def get_request(self):
-        raw, address = super().get_request()
-        raw.settimeout(5)
-        return self.context.wrap_socket(raw, server_side=True), address
-
-
-class Handler(SimpleHTTPRequestHandler):
-    def log_request(self, code, size=None):
-        self.server.requests.append((str(Path(self.path)), int(code)))
 
 
 def trial(server, name, signer, trusted, error=None):
@@ -122,19 +107,10 @@ def main():
         build()
     finally:
         run("gpgconf", "--kill", "gpg-agent")
-    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    context.load_cert_chain("server.pem", "server.key")
-    with Mirror(("127.0.0.1", 0), partial(Handler, directory=MIRROR)) as server:
-        server.context = context
-        thread = threading.Thread(target=server.serve_forever, daemon=True)
-        thread.start()
-        try:
-            trial(server, "unknown-ca", "archive", False, ["Certificate verification failed"])
-            trial(server, "wrong-signer", "vendor", True, ["NO_PUBKEY", "Missing key"])
-            trial(server, "authorized", "archive", True)
-        finally:
-            server.shutdown()
-            thread.join()
+    with serve(MIRROR) as server:
+        trial(server, "unknown-ca", "archive", False, ["Certificate verification failed"])
+        trial(server, "wrong-signer", "vendor", True, ["NO_PUBKEY", "Missing key"])
+        trial(server, "authorized", "archive", True)
 
 
 if __name__ == "__main__":

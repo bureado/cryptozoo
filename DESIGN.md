@@ -73,7 +73,7 @@ Record peer and bundle fingerprints. Repeat with a wrong name to separate identi
 - [x] [credential-scope](scenarios/credential-scope/) checks lookup and removal across two synthetic credential directories. Follow up with real systemd units on a VM.
 
 - [x] [apt-https](scenarios/apt-https/) uses real APT over loopback HTTPS to distinguish an untrusted server, an unauthorized InRelease signer and a package hash mismatch.
-- [ ] Build the DNF counterpart with separate metadata and RPM signature checks. Vary transport CA, metadata signer and package signer independently.
+- [x] [dnf-https](scenarios/dnf-https/) varies transport CA trust, metadata signer and RPM signer with DNF5 test transactions in an offline Fedora container. Both package scenarios share [the loopback mirror](mirror.py).
 - [ ] Use a local OCI registry with Notation and an explicit verification policy. Compare registry TLS, image digest and signer identity. Add a key-based Sigstore/cosign example and minisign for standalone files.
 - [ ] Compare session and user kernel keyrings, a private Secret Service session via libsecret and systemd credentials. Record visibility, lifetime and retrieval outcomes using disposable secrets. Keep restricted kernel trust keyrings separate.
 - [ ] Add age file encryption and an application that transports an encrypted envelope over TLS. Identify which recipient can open each layer. Later add an Oblivious HTTP relay and gateway with distinct observations.
