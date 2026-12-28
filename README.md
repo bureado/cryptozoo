@@ -54,6 +54,18 @@ python3 zoo.py run tls-reload
 
 This scenario runs six fresh TLS handshakes in memory. It sets `SSL_CERT_FILE` and an empty `SSL_CERT_DIR` only in the scenario process. The original Python SSL context keeps rejecting the server after its CA is added. A new context accepts it, while an explicit unrelated bundle still fails. After removal, the accepting context continues to trust the server and a fresh context rejects it. This tests file-loaded roots, not lazy directory lookups or session resumption.
 
+## Signatures and secrets
+
+Run each offline experiment independently. Use `python3 zoo.py show NAME` for package hints. No test installs keys into host trust stores. Generated private keys and credential files live in the temporary workspace, and the checks never print secret values.
+
+| Command | What to look for |
+| --- | --- |
+| `python3 zoo.py run release-signature` | Two OpenPGP signers sign identical synthetic Release metadata. Each scoped keyring accepts its own signer. The archive ring reports `NO_PUBKEY` for the vendor and `BADSIG` after the archive content changes. |
+| `python3 zoo.py run cms-envelope` | OpenSSL encrypts a random payload for one recipient using CMS and AES-256-GCM. Only the intended recipient recovers the exact bytes. A modified authentication tag also fails. |
+| `python3 zoo.py run credential-scope` | Two directories supply different values under the same name. Removing one leaves the other available to `systemd-creds cat`. |
+
+GnuPG needs a local agent socket. The runner uses a temporary GnuPG home and stops its agent on exit. The signature experiment invokes gpgv directly and does not run a package manager. The CMS experiment uses explicit recipient certificates and does not authenticate a sender. The credential experiment models lookup with `CREDENTIALS_DIRECTORY` under one user. It tests neither service isolation nor encryption at rest.
+
 ## Status
 
-Three scenarios share an ephemeral certificate fixture. The Debian baseline Dockerfile remains untested. Package installation drivers, additional TLS backends, boot and kernel probes, and VM deployment are planned.
+Six scenarios have passed local checks, including the optional Fedora HTTPS client. The Debian baseline Dockerfile remains untested. Package installation drivers, additional TLS backends, boot and kernel probes, and VM deployment are planned.

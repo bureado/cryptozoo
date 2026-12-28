@@ -1,0 +1,8 @@
+version = 1
+purpose = "Compare detached Release signatures against scoped OpenPGP keyrings."
+requires = ["Python >= 3.11", "gpg, gpgv and gpgconf with Ed25519 support"]
+evidence = ["Signer fingerprints", "VALIDSIG", "NO_PUBKEY", "BADSIG"]
+scope = "Unprivileged disposable files, no network"
+[packages]
+apt = ["python3", "gnupg", "gpgv"]
+dnf = ["python3", "gnupg2"]

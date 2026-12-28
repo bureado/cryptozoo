@@ -1,0 +1,8 @@
+version = 1
+purpose = "Test CMS recipient selection and authenticated envelope integrity."
+requires = ["Python >= 3.11", "OpenSSL 3.x CMS with AES-256-GCM"]
+evidence = ["Recipient fingerprints", "Exact recovery", "Wrong recipient", "Modified tag rejection"]
+scope = "Unprivileged disposable files, no network"
+[packages]
+apt = ["python3", "openssl"]
+dnf = ["python3", "openssl"]

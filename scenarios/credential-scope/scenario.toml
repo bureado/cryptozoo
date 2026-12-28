@@ -1,0 +1,8 @@
+version = 1
+purpose = "Resolve one credential name in two synthetic service directories."
+requires = ["Python >= 3.11", "systemd-creds with cat and --newline=no"]
+evidence = ["Exact value matches", "Missing credential", "Independent removal"]
+scope = "Unprivileged disposable files, no network"
+[packages]
+apt = ["python3", "systemd"]
+dnf = ["python3", "systemd"]
