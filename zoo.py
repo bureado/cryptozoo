@@ -1,5 +1,6 @@
 """Discover and run trusted, repository-local CryptoZoo scenarios."""
 import argparse
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -45,7 +46,9 @@ def main():
         print(entry.with_name("scenario.toml").read_text(encoding="utf-8"))
         return 0
     with tempfile.TemporaryDirectory(prefix="cryptozoo-") as work:
-        return subprocess.run([sys.executable, str(entry)], cwd=work).returncode
+        return subprocess.run([sys.executable, str(entry)], cwd=work,
+                              env=dict(os.environ, PYTHONPATH=str(ROOT.parent),
+                                       PYTHONDONTWRITEBYTECODE="1")).returncode
 
 
 if __name__ == "__main__":

@@ -1,0 +1,8 @@
+version = 1
+purpose = "Compare existing and fresh Python TLS contexts after replacing a CA bundle."
+requires = ["Python >= 3.11 with ssl", "OpenSSL 3.x"]
+evidence = ["Bundle fingerprints", "TLS protocol", "issuer rejection before and after rotation", "explicit trust override"]
+scope = "In-memory TLS with process-local SSL_CERT_FILE and an empty SSL_CERT_DIR"
+[packages]
+apt = ["python3", "openssl", "ca-certificates"]
+dnf = ["python3", "openssl", "ca-certificates"]

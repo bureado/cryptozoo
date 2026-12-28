@@ -18,7 +18,7 @@ Expect three PASS lines. The default verifier rejects a fresh issuer (20), a ver
 
 This is offline certificate verification. It makes no TLS connection, installs no roots and needs no privileges. The runner removes its temporary working directory on normal exit. Run only trusted scenarios. The working directory provides no sandbox.
 
-## Container option
+## Debian container for local-ca
 
 The Debian image needs network access during build. The experiment can run offline.
 
@@ -27,6 +27,33 @@ docker build -t cryptozoo-local .
 docker run --rm --network none cryptozoo-local
 ```
 
+## Compare live HTTPS trust
+
+Run the [tls-trust scenario](scenarios/tls-trust/scenario.toml) with Python ssl and an OpenSSL-backed curl. Both clients connect directly to the same ephemeral IPv4 loopback listener. No DNS setup is needed.
+
+```sh
+python3 zoo.py run tls-trust
+```
+
+Both clients must reject the unknown issuer, retrieve the expected body with an explicit CA, then reject the wrong hostname. Python also checks the peer certificate fingerprint. The numbers 20 and 62 are Python's OpenSSL verification codes. curl reports exit 60 for both failures and the scenario checks its English diagnostics.
+
+To see the stores diverge, use a local Linux Docker engine with host networking and the supplied Fedora client image. The build needs the base image cached or available for download.
+
+```sh
+docker build -t cryptozoo-tls-client scenarios/tls-trust
+ZOO_TLS_IMAGE=cryptozoo-tls-client python3 zoo.py run tls-trust
+```
+
+The container shares the host network so both clients reach the same server. It receives only the public CA over stdin. After repeating the controls, it runs `update-ca-trust extract` as container root. Both container clients should now succeed with defaults while the host still rejects the issuer. Docker removes the container and its modified store on exit. Use only a trusted client image. Without the environment variable the runner explicitly skips Docker.
+
+## Does replacing a CA bundle change a running client?
+
+```sh
+python3 zoo.py run tls-reload
+```
+
+This scenario runs six fresh TLS handshakes in memory. It sets `SSL_CERT_FILE` and an empty `SSL_CERT_DIR` only in the scenario process. The original Python SSL context keeps rejecting the server after its CA is added. A new context accepts it, while an explicit unrelated bundle still fails. After removal, the accepting context continues to trust the server and a fresh context rejects it. This tests file-loaded roots, not lazy directory lookups or session resumption.
+
 ## Status
 
-The Python runner and one OpenSSL scenario have passed a local smoke check. The Dockerfile is untested. Package installation drivers, live TLS clients, cross-container comparisons, boot and kernel probes, and VM deployment are planned. No VM or cloud account is needed for the current example.
+Three scenarios share an ephemeral certificate fixture. The Debian baseline Dockerfile remains untested. Package installation drivers, additional TLS backends, boot and kernel probes, and VM deployment are planned.

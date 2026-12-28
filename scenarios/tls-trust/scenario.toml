@@ -1,0 +1,8 @@
+version = 1
+purpose = "Compare Python and curl trust against one loopback HTTPS server across host and optional container stores."
+requires = ["Python >= 3.11 with ssl", "OpenSSL 3.x", "curl with OpenSSL", "IPv4 loopback"]
+evidence = ["TLS backends", "CA and peer fingerprints", "issuer and hostname failures", "verified HTTP body"]
+scope = "Loopback only. ZOO_TLS_IMAGE selects a disposable Linux Docker client with host networking."
+[packages]
+apt = ["python3", "openssl", "ca-certificates", "curl"]
+dnf = ["python3", "openssl", "ca-certificates", "curl"]

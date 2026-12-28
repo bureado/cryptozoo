@@ -35,7 +35,7 @@ A result should include run and scenario IDs, platform snapshot, fixture fingerp
 
 ## First end-to-end comparison
 
-The implemented baseline generates an EC CA and server certificate, then checks issuer and DNS identity with the OpenSSL CLI. It exercises neither a handshake nor kernel TLS. Extend it with a local TLS server serving the same chain to each client. Use a private test network and a stable DNS name covered by the certificate. Keep the issuer out of the server's transmitted chain.
+The implemented baseline generates an EC CA and server certificate, then checks issuer and DNS identity with the OpenSSL CLI. It exercises neither a handshake nor kernel TLS. The tls-trust scenario serves that leaf to Python and curl on loopback, optionally sharing the network with a disposable Fedora container. The tls-reload scenario isolates the unrelated-bundle and context lifetime controls in memory. The corresponding container override remains planned. Both clients map the certificate name to loopback directly. Keep the issuer out of the server's transmitted chain.
 
 | Client view | Change | Expected observation |
 | --- | --- | --- |
@@ -59,7 +59,9 @@ Record peer and bundle fingerprints. Repeat with a wrong name to separate identi
 
 ### 2. TLS and application composition
 
-- [ ] Implement the comparison above using curl and OpenSSL. Identify curl's actual backend. Add libcurl, GnuTLS and an OpenSSL C client comparing default and explicitly configured library contexts, provider selection and CA paths. Track configuration such as openssl.cnf separately from certificate bundles.
+- [x] Compare Python ssl and curl on the host and in Fedora before and after rebuilding container trust. Report curl’s backend.
+- [x] Compare retained and fresh Python SSL contexts across CA bundle additions and removals.
+- [ ] Add the container unrelated-bundle trial, libcurl, GnuTLS and an OpenSSL C client comparing default and explicitly configured library contexts, provider selection and CA paths. Track configuration such as openssl.cnf separately from certificate bundles.
 - [ ] Compare Go crypto/tls with system and explicit pools, Rust rustls with native and bundled roots, and Python ssl with application-supplied bundles. Inspect Python cryptography's linked implementation separately. Compare packaged and vendored builds including AWS-LC, BoringSSL and mbedTLS where feasible.
 - [ ] Add multi-stage Dockerfiles for a distroless Go client and stock versus modified trust stores. Use update-ca-certificates on Debian and update-ca-trust on Fedora. Include a read-only mounted bundle variant. Collect evidence from the host when an image lacks a shell.
 - [ ] Add nginx and lighttpd endpoints. Compare ordinary userspace TLS with kTLS on a capable kernel. Record negotiated protocol and cipher, socket-level TX/RX setup and kernel TLS counters. A configured option alone cannot establish offload.
