@@ -1,11 +1,14 @@
 """Discover and run trusted, repository-local CryptoZoo scenarios."""
 import argparse
+from contextlib import nullcontext
+from dataclasses import dataclass
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import tomllib
+from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parent / "scenarios"
 
@@ -29,6 +32,26 @@ def catalog():
     return entries
 
 
+@dataclass
+class Run:
+    scenario: str
+    run_id: str
+    workspace: Path
+    returncode: int | None = None
+
+
+def run_scenario(scenario, entry, *, observe=nullcontext):
+    """An optional context manager surrounds the child while its workspace exists."""
+    with tempfile.TemporaryDirectory(prefix="cryptozoo-") as work:
+        run = Run(scenario, uuid4().hex, Path(work))
+        env = dict(os.environ, PYTHONPATH=str(ROOT.parent), PYTHONDONTWRITEBYTECODE="1",
+                   ZOO_RUN_ID=run.run_id, ZOO_SCENARIO=run.scenario)
+        with observe(run):
+            result = subprocess.run([sys.executable, str(entry)], cwd=work, env=env)
+            run.returncode = result.returncode
+            return result.returncode
+
+
 def main():
     scenarios = catalog()
     parser = argparse.ArgumentParser(description=__doc__)
@@ -45,10 +68,7 @@ def main():
     if args.action == "show":
         print(entry.with_name("scenario.toml").read_text(encoding="utf-8"))
         return 0
-    with tempfile.TemporaryDirectory(prefix="cryptozoo-") as work:
-        return subprocess.run([sys.executable, str(entry)], cwd=work,
-                              env=dict(os.environ, PYTHONPATH=str(ROOT.parent),
-                                       PYTHONDONTWRITEBYTECODE="1")).returncode
+    return run_scenario(args.scenario, entry)
 
 
 if __name__ == "__main__":

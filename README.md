@@ -2,7 +2,7 @@
 
 Which keys does a Linux machine trust? The answer depends on what is being verified, by which process, and in which filesystem. CryptoZoo is a collection of reproducible experiments for tracing those decisions from firmware to containerized applications.
 
-See the [design and roadmap](DESIGN.md) for the VM model, scenario contract, and implementation sequence.
+See the [design and roadmap](DESIGN.md) for the VM model, scenario contract, and implementation sequence. The [research backlog](DESIGN.md#deferred-research-on-results-and-instrumentation) tracks possible result formats and runtime instrumentation.
 
 ## Run the first experiment
 

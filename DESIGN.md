@@ -31,7 +31,17 @@ The runner launches `run.py` in a fresh temporary directory and propagates its e
 
 Next, extend the manifest with typed prerequisites and ordered steps for **prepare → build → exercise → observe → clean up**. Reference local recipes, Dockerfiles and named fixtures. Add a plan command that resolves dependencies and prints actions before mutation. Keep cleanup in a finally block and provide recovery instructions for interrupted runs. Store sanitized evidence outside the disposable workspace.
 
-A result should include run and scenario IDs, platform snapshot, fixture fingerprints, command with secrets removed, expected and observed outcomes, provenance evidence, duration and cleanup status. Emit JSON Lines plus a readable summary. Distinguish pass, unexpected result, infrastructure error and unsupported feature.
+### Run lifecycle
+
+[run_scenario](zoo.py) gives every invocation a fresh opaque `ZOO_RUN_ID` and the directory ID as `ZOO_SCENARIO`. A trusted Python caller can pass `observe(run)`, a context manager entered before child launch and exited before workspace deletion. It sees the child return code on completion or an exception if launch fails. The CLI uses a no-op. The runner does not capture output or persist results. The workspace can contain private keys and credentials.
+
+Existing scenarios need no edits. Keep the manifest's `evidence` list descriptive. For new checks, keep expected and observed values available separately before printing them. A future per-check reporter could consume those values at shared helpers such as [Probe.check](go_probe.py). A process exit code alone cannot recover individual checks or distinguish every failure cause.
+
+### Deferred research on results and instrumentation
+
+- [ ] **Results and inventory.** Compare JUnit XML, SARIF and CycloneDX CBOM against real examples. Try representing an expected certificate rejection, an unavailable tool and the same executable with different root pools. Decide whether separate exports are useful before choosing any serialization, including JSON Lines.
+- [ ] **Runtime instrumentation.** Evaluate existing tools for process, file, library and network observations. Test startup timing, overhead, privileges, and attribution across namespaces and Docker daemon launches. A runner hook alone does not correlate container processes. Compare externally observed events with application-reported TLS parameters.
+- [ ] **Correlation and privacy.** Use run IDs to relate optional observations to results. Distinguish declared settings, application reports and independently observed activity. Decide how to represent missing coverage and how to allowlist fields before retaining anything. Avoid raw environment dumps, unrestricted command lines and workspace copies.
 
 ## First end-to-end comparison
 
@@ -54,7 +64,8 @@ Record peer and bundle fingerprints. Repeat with a wrong name to separate identi
 
 - [x] Discover, describe and execute a scenario. Generate an ephemeral chain and check both positive and negative results.
 - [x] Supply a Debian Dockerfile for the baseline.
-- [ ] Extract reusable CA, intermediate, leaf and unrelated-root fixtures. Add timeout and cleanup tests, malformed manifest cases and machine-readable results.
+- [x] Centralize the [run lifecycle](#run-lifecycle). Keep [reporting and instrumentation research](#deferred-research-on-results-and-instrumentation) deferred.
+- [ ] Extract reusable CA, intermediate, leaf and unrelated-root fixtures. Add timeout and cleanup tests and malformed manifest cases.
 - [ ] Add read-only platform discovery and APT/DNF drivers with separate plan and install actions. Resolve package availability on each target release. Validate the baseline on Debian and Fedora images.
 
 ### 2. TLS and application composition
