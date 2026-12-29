@@ -1,0 +1,5 @@
+version = 1
+purpose = "Verify OCI digests and moved tags with notation over local HTTPS."
+requires = ["Python >= 3.11", "OpenSSL 3.x", "Distribution registry 2", "registry.test mapped to 127.0.0.1", "notation (see Dockerfile.oci)"]
+evidence = ["TLS failure", "unsigned rejection", "signer rejection", "verified digest", "tag reassignment"]
+scope = "Unprivileged loopback registry, temporary keys, no external network"

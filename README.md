@@ -101,6 +101,27 @@ The third trial indexes the vendor-signed RPM **after signing it**, so the authe
 
 Tested with Fedora 45, DNF5 5.4.10 and RPM 6.1. The image tracks Fedora latest and the checks inspect English diagnostics, which may change across versions.
 
+## OCI signatures with Notation and Cosign
+
+Build once for Linux amd64. The build downloads checksum-pinned Notation 1.3.2 and Cosign 3.1.7. Each run starts its own Distribution registry with a fresh TLS CA and temporary signing keys. Map the test name to loopback because Notation 1.3.2 treats localhost as a plain HTTP registry.
+
+```sh
+docker build -t cryptozoo-oci -f Dockerfile.oci .
+docker run --rm --network none --add-host registry.test:127.0.0.1 cryptozoo-oci oci-notation
+docker run --rm --network none --add-host registry.test:127.0.0.1 cryptozoo-oci oci-cosign
+```
+
+- [Notation](scenarios/oci-notation/run.py) uses a separate signing CA. Both signers chain to it, but the strict repository policy authorizes only the archive certificate subject.
+- [Cosign](scenarios/oci-cosign/run.py) verifies with the archive public key. This local-key experiment omits transparency log uploads and verification. It makes no claims about public logging or OIDC identity. Some offline flags are deprecated in the pinned CLI.
+
+The [shared fixture](oci.py) pushes a zero-layer OCI image and checks the registry digest against the local manifest. Each scenario expects five PASS lines.
+
+1. The verifier rejects the registry's unknown TLS issuer.
+2. With the registry CA supplied through SSL_CERT_FILE, the unsigned image still fails.
+3. A vendor signature alone fails the archive policy.
+4. Adding the archive signature makes both the digest and the current tag verifiable.
+5. Reassigning the tag to a new unsigned manifest breaks tag verification. The original digest still verifies.
+
 ## Status
 
-Eight scenarios have passed local checks, including the optional Fedora HTTPS client. The Debian baseline Dockerfile remains untested. Package installation drivers, additional TLS backends, boot and kernel probes, and VM deployment are planned.
+Ten scenarios have passed local checks, including the optional Fedora HTTPS client. The Debian baseline Dockerfile remains untested. Package installation drivers, additional TLS backends, boot and kernel probes, and VM deployment are planned.
