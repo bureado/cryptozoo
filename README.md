@@ -122,6 +122,33 @@ The [shared fixture](oci.py) pushes a zero-layer OCI image and checks the regist
 4. Adding the archive signature makes both the digest and the current tag verifiable.
 5. Reassigning the tag to a new unsigned manifest breaks tag verification. The original digest still verifies.
 
+## One Go executable, four filesystems
+
+On Linux with Go 1.21+ installed, run `python3 zoo.py run tls-go`. The runner builds the [standard-library client](scenarios/tls-go/main.go) with CGO disabled. Each trial starts a new process. The default pool rejects the server, an augmented pool and an explicit one-root pool accept it, a wrong hostname fails, and the original defaults still reject it.
+
+To use the same compiler output on the host and in three images, run these commands from the repository root with a local Linux Docker engine. No host Go installation is needed. The builds require network access.
+
+```sh
+for target in bare debian distroless; do
+  docker build -f Dockerfile.go --target "$target" -t "cryptozoo-go-$target" .
+done
+out=$(mktemp -d)
+docker build -f Dockerfile.go --target bare --output "type=local,dest=$out" .
+ZOO_GO_PROBE="$out/probe" python3 zoo.py run tls-go
+python3 zoo.py run distroless-trust
+```
+
+The exported executable stays in `$out`. The [container comparison](scenarios/distroless-trust/run.py) uses non-root, read-only containers with host networking to reach the same loopback endpoint. Only the public CA is mounted. No shell or inspection tools are needed inside the images.
+
+| Client configuration | scratch | Debian with ca-certificates | Distroless static |
+| --- | --- | --- | --- |
+| Image defaults | Empty pool, rejects | Populated pool, rejects | Populated pool, rejects |
+| Mounted CA selected via SSL_CERT_FILE and an empty SSL_CERT_DIR | Accepts | Accepts | Accepts |
+| Same mount, application selects an empty pool | Rejects | Rejects | Rejects |
+| Explicit CA from stdin, no mount | Accepts | Accepts | Accepts |
+
+Compare the printed SHA-256 digests across runs. The runner enforces identical executable bytes within each scenario and checks the peer fingerprint on success. Subject counts describe the pool Go loaded. They do not identify individual roots or show which files were opened. The two scenarios generate separate server fixtures.
+
 ## Status
 
-Ten scenarios have passed local checks, including the optional Fedora HTTPS client. The Debian baseline Dockerfile remains untested. Package installation drivers, additional TLS backends, boot and kernel probes, and VM deployment are planned.
+Twelve scenarios have passed local checks, including the optional Fedora HTTPS client. The Debian baseline Dockerfile remains untested. Package installation drivers, additional TLS backends, boot and kernel probes, and VM deployment are planned.

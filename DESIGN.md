@@ -62,8 +62,10 @@ Record peer and bundle fingerprints. Repeat with a wrong name to separate identi
 - [x] Compare Python ssl and curl on the host and in Fedora before and after rebuilding container trust. Report curl’s backend.
 - [x] Compare retained and fresh Python SSL contexts across CA bundle additions and removals.
 - [ ] Add the container unrelated-bundle trial, libcurl, GnuTLS and an OpenSSL C client comparing default and explicitly configured library contexts, provider selection and CA paths. Track configuration such as openssl.cnf separately from certificate bundles.
-- [ ] Compare Go crypto/tls with system and explicit pools, Rust rustls with native and bundled roots, and Python ssl with application-supplied bundles. Inspect Python cryptography's linked implementation separately. Compare packaged and vendored builds including AWS-LC, BoringSSL and mbedTLS where feasible.
-- [ ] Add multi-stage Dockerfiles for a distroless Go client and stock versus modified trust stores. Use update-ca-certificates on Debian and update-ca-trust on Fedora. Include a read-only mounted bundle variant. Collect evidence from the host when an image lacks a shell.
+- [x] [tls-go](scenarios/tls-go/) compares Go system, augmented and explicit pools with hostname and issuer controls.
+- [ ] Compare Rust rustls with native and bundled roots and Python ssl with application-supplied bundles. Inspect Python cryptography's linked implementation separately. Compare packaged and vendored builds including AWS-LC, BoringSSL and mbedTLS where feasible.
+- [x] [distroless-trust](scenarios/distroless-trust/) compares the same Go binary across scratch, Debian and distroless with a read-only CA mount. The probe reports its own digest, Go version, pool subject count and TLS outcome without requiring a shell.
+- [ ] Compare rebuilt image bundles using update-ca-certificates on Debian and update-ca-trust on Fedora.
 - [ ] Add nginx and lighttpd endpoints. Compare ordinary userspace TLS with kTLS on a capable kernel. Record negotiated protocol and cipher, socket-level TX/RX setup and kernel TLS counters. A configured option alone cannot establish offload.
 
 ### 3. Independent signatures and secrets

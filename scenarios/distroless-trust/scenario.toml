@@ -1,0 +1,5 @@
+version = 1
+purpose = "Compare one Go binary in scratch, Debian and distroless with a mounted CA."
+requires = ["Linux Docker with host networking", "Three prebuilt Dockerfile.go targets", "Python >= 3.11", "OpenSSL 3.x"]
+evidence = ["Matching executable SHA256", "pool subject counts", "verified leaf", "empty application pool rejection"]
+scope = "Non-root read-only containers with host networking and a read-only public CA mount"

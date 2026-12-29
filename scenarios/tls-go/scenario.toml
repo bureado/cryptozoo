@@ -1,0 +1,8 @@
+version = 1
+purpose = "Compare native Go system, augmented and explicit X.509 pools."
+requires = ["Linux with /proc", "Python >= 3.11", "OpenSSL 3.x", "Go >= 1.21 or absolute ZOO_GO_PROBE path"]
+evidence = ["Go version", "binary SHA256", "pool subject counts", "verified leaf", "issuer and hostname rejections"]
+scope = "Loopback HTTPS and a local Go build unless a probe is supplied"
+[packages]
+apt = ["python3", "openssl", "golang-go", "ca-certificates"]
+dnf = ["python3", "openssl", "golang", "ca-certificates"]
