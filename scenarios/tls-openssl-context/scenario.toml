@@ -1,0 +1,8 @@
+version = 1
+purpose = "Compare trust, library configuration, providers and negotiated TLS in one dynamically linked C process."
+requires = ["Linux with IPv4 loopback", "Python >= 3.11", "C compiler", "OpenSSL 3.x CLI and headers", "TLS 1.2 and 1.3 with AES-GCM"]
+evidence = ["PID and runtime OpenSSL version", "X.509 failures", "peer digest", "negotiated protocol and cipher", "SHA256 provider"]
+scope = "Unprivileged loopback, temporary executable and private OpenSSL configuration"
+[packages]
+apt = ["python3", "openssl", "gcc", "libc6-dev", "libssl-dev", "ca-certificates"]
+dnf = ["python3", "openssl", "gcc", "glibc-devel", "openssl-devel", "ca-certificates"]

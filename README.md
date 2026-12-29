@@ -149,6 +149,26 @@ The exported executable stays in `$out`. The [container comparison](scenarios/di
 
 Compare the printed SHA-256 digests across runs. The runner enforces identical executable bytes within each scenario and checks the peer fingerprint on success. Subject counts describe the pool Go loaded. They do not identify individual roots or show which files were opened. The two scenarios generate separate server fixtures.
 
+## Multiple OpenSSL contexts in one C process
+
+Run `python3 zoo.py run tls-openssl-context` with the [listed build dependencies](scenarios/tls-openssl-context/scenario.toml), or build the Debian example from the repository root.
+
+```sh
+docker build -t cryptozoo-context -f scenarios/tls-openssl-context/Dockerfile .
+docker run --rm --network none cryptozoo-context
+```
+
+The [C client](scenarios/tls-openssl-context/client.c) links against the distribution's libssl and libcrypto. A single PID performs ten checks against one loopback server. Each successful handshake must match the generated leaf fingerprint.
+
+| Change | Expected observation |
+| --- | --- |
+| Use default verification paths, then a private CA on a separate SSL_CTX | Unknown issuer, then TLS 1.3 success. A wrong DNS name still fails. |
+| Load a [named configuration](scenarios/tls-openssl-context/context.cnf) in a dedicated OSSL_LIB_CTX and apply it to one SSL_CTX | That client negotiates TLS 1.2. Fresh and existing default clients still negotiate TLS 1.3. |
+| Load only the null provider in another library context | SHA-256 fetch fails there while the process default can still fetch it. Explicitly loading the default provider restores the local fetch and permits a verified handshake. |
+| Select a single TLS 1.3 cipher suite | The client negotiates TLS_AES_128_GCM_SHA256. The original trust store still rejects the issuer. |
+
+The provider check tests algorithm availability separately from TLS negotiation. The experiment requires both protocol versions and the selected suite to be permitted. It never edits system configuration or installs a CA. A host policy that excludes one of these options can produce a different outcome and fail the check.
+
 ## Status
 
-Twelve scenarios have passed local checks, including the optional Fedora HTTPS client. The Debian baseline Dockerfile remains untested. Package installation drivers, additional TLS backends, boot and kernel probes, and VM deployment are planned.
+Thirteen scenarios have passed local checks, including the optional Fedora HTTPS client. The Debian baseline Dockerfile remains untested. Package installation drivers, additional TLS backends, boot and kernel probes, and VM deployment are planned.

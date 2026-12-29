@@ -1,0 +1,11 @@
+openssl_conf = init
+config_diagnostics = 1
+
+[init]
+ssl_conf = profiles
+
+[profiles]
+zoo_tls12 = local_defaults
+
+[local_defaults]
+MaxProtocol = TLSv1.2

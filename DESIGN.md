@@ -72,7 +72,8 @@ Record peer and bundle fingerprints. Repeat with a wrong name to separate identi
 
 - [x] Compare Python ssl and curl on the host and in Fedora before and after rebuilding container trust. Report curl’s backend.
 - [x] Compare retained and fresh Python SSL contexts across CA bundle additions and removals.
-- [ ] Add the container unrelated-bundle trial, libcurl, GnuTLS and an OpenSSL C client comparing default and explicitly configured library contexts, provider selection and CA paths. Track configuration such as openssl.cnf separately from certificate bundles.
+- [x] [tls-openssl-context](scenarios/tls-openssl-context/) compares SSL_CTX trust stores, a named TLS profile, explicit provider loading in a separate OSSL_LIB_CTX and cipher suite selection within one C process.
+- [ ] Add the container unrelated-bundle trial, libcurl and GnuTLS. Investigate the scope of system_default profiles across newly created library contexts separately from explicit named profiles.
 - [x] [tls-go](scenarios/tls-go/) compares Go system, augmented and explicit pools with hostname and issuer controls.
 - [ ] Compare Rust rustls with native and bundled roots and Python ssl with application-supplied bundles. Inspect Python cryptography's linked implementation separately. Compare packaged and vendored builds including AWS-LC, BoringSSL and mbedTLS where feasible.
 - [x] [distroless-trust](scenarios/distroless-trust/) compares the same Go binary across scratch, Debian and distroless with a read-only CA mount. The probe reports its own digest, Go version, pool subject count and TLS outcome without requiring a shell.
